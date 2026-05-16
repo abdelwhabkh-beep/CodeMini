@@ -1,47 +1,54 @@
 import projects from "@/data/projects";
+import Link from "next/link";
 
-export default function ProjectPage({ params }) {
-  const { track, project } = params;
-
-  // 🔥 نجيب مشاريع التراك
+export default async function ProjectDetailsPage({ params }) {
+  const { track, project } = await params;
   const trackProjects = projects[track];
-
-  // 🔥 نجيب المشروع الحالي
-  const projectData = trackProjects?.find(
-    (p) => p.id === project
-  );
+  const projectData = trackProjects?.find((item) => item.id === project);
 
   if (!trackProjects || !projectData) {
-    return <div dir="rtl" className="p-6 text-white">Project not found</div>;
+    return (
+      <main className="app-shell">
+        <div className="content-shell">
+          <div className="glass-panel rounded-lg p-6 text-red-200">المشروع غير موجود.</div>
+        </div>
+      </main>
+    );
   }
 
   return (
-    <div dir="rtl" className="bg-slate-900 text-white min-h-screen p-6">
+    <main className="app-shell">
+      <div className="content-shell">
+        <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span className="eyebrow">تفاصيل المشروع</span>
+            <h1 className="section-title mt-5">{projectData.title}</h1>
+          </div>
+          <Link href={`/track/${track}/projects`} className="secondary-button">
+            العودة للمشاريع
+          </Link>
+        </div>
 
-      <h1 dir="rtl" className="text-2xl font-bold mb-4">
-        {projectData.title} 🚀
-      </h1>
+        <div className="grid gap-5 lg:grid-cols-[0.38fr_0.62fr]">
+          <section className="glass-panel rounded-lg p-5 md:p-6">
+            <span className="text-sm font-black text-[#8ff4db]">المطلوب</span>
+            <p className="mt-3 leading-8 text-slate-300">{projectData.content?.task}</p>
 
-      {/* 📌 Task */}
-      <section dir="rtl" className="mb-6">
-        <h2 dir="rtl" className="text-green-400">Task</h2>
-        <p>{projectData.content?.task}</p>
-      </section>
+            {projectData.content?.hint && (
+              <div className="mt-5 rounded-lg border border-[#f8b84e]/30 bg-[#f8b84e]/10 p-4 font-bold leading-8 text-[#ffd890]">
+                نصيحة: {projectData.content.hint}
+              </div>
+            )}
+          </section>
 
-      {/* 💻 Code */}
-      <section dir="rtl" className="mb-6">
-        <h2 dir="rtl" className="text-green-400">Code</h2>
-        <pre dir="rtl" className="bg-slate-800 p-4 rounded overflow-x-auto">
-          {projectData.content?.code}
-        </pre>
-      </section>
-
-      {/* 💡 Hint */}
-      <section>
-        <h2 dir="rtl" className="text-green-400">Hint</h2>
-        <p>{projectData.content?.hint}</p>
-      </section>
-
-    </div>
+          <section className="glass-panel rounded-lg p-5 md:p-6">
+            <h2 className="text-2xl font-black text-white">الكود</h2>
+            <pre className="code-block mt-4">
+              <code>{projectData.content?.code}</code>
+            </pre>
+          </section>
+        </div>
+      </div>
+    </main>
   );
 }

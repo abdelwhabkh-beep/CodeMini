@@ -1,79 +1,83 @@
 import tracks from "@/data/tracks";
 import Link from "next/link";
 
-export default async function LessonPage({ params }) {
+function LessonSection({ label, title, children }) {
+  return (
+    <section className="glass-panel rounded-lg p-5 md:p-6">
+      <span className="text-sm font-black text-[#8ff4db]">{label}</span>
+      <h2 className="mt-2 text-2xl font-black text-white">{title}</h2>
+      <div className="mt-4 leading-8 text-slate-300">{children}</div>
+    </section>
+  );
+}
 
+export default async function LessonPage({ params }) {
   const { track, level, lesson } = await params;
 
   const trackData = tracks[track];
   if (!trackData) return <div>Track not found</div>;
 
-  const levelData = trackData.levels.find(l => l.id == level);
+  const levelData = trackData.levels.find((item) => item.id == level);
   if (!levelData) return <div>Level not found</div>;
 
-  const lessonData = levelData.lessons.find(l => l.id == lesson);
+  const lessonData = levelData.lessons.find((item) => item.id == lesson);
   if (!lessonData) return <div>Lesson not found</div>;
 
   const content = lessonData.content;
 
   return (
-    <div dir="rtl" className="bg-slate-900 text-white min-h-screen p-6">
+    <main className="app-shell">
+      <div className="content-shell">
+        <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span className="eyebrow">
+              {trackData.title} - {levelData.title}
+            </span>
+            <h1 className="section-title mt-5">{lessonData.title}</h1>
+          </div>
+          <Link href={`/track/${track}`} className="secondary-button">
+            العودة للمسار
+          </Link>
+        </div>
 
-      <h1 dir="rtl" className="text-3xl font-bold mb-6">
-        {lessonData.title}
-      </h1>
+        <div className="grid gap-5 lg:grid-cols-[0.78fr_0.22fr]">
+          <div className="space-y-5">
+            <LessonSection label="الفكرة" title="افهم المفهوم">
+              <p className="whitespace-pre-line">{content.concept}</p>
+            </LessonSection>
 
-      {/* Concept */}
-      <section dir="rtl" className="mb-6">
-        <h2 dir="rtl" className="text-green-400 text-xl mb-2">Concept</h2>
-        <p dir="rtl" className="text-gray-300 whitespace-pre-line">
-          {content.concept}
-        </p>
-      </section>
+            <LessonSection label="مثال" title="شاهد الكود">
+              <pre className="code-block">
+                <code>{content.example}</code>
+              </pre>
+            </LessonSection>
 
-      {/* Example */}
-      <section dir="rtl" className="mb-6">
-        <h2 dir="rtl" className="text-green-400 text-xl mb-2">Example</h2>
-        <pre dir="rtl" className="bg-slate-800 p-4 rounded">
-          {content.example}
-        </pre>
-      </section>
+            <LessonSection label="تحدي" title="طبق بنفسك">
+              <p className="whitespace-pre-line">{content.task}</p>
+            </LessonSection>
 
-      {/* Task */}
-      <section dir="rtl" className="mb-6">
-        <h2 dir="rtl" className="text-green-400 text-xl mb-2">Task</h2>
-        <p dir="rtl" className="text-gray-300 whitespace-pre-line">
-          {content.task}
-        </p>
-      </section>
+            <LessonSection label="مشروع صغير" title={content.project.title}>
+              <p className="mb-4 whitespace-pre-line">{content.project.description}</p>
+              <pre className="code-block mb-4">
+                <code>{content.project.code}</code>
+              </pre>
+              <p className="rounded-lg border border-[#f8b84e]/30 bg-[#f8b84e]/10 p-4 font-bold text-[#ffd890]">
+                نصيحة: {content.project.hint}
+              </p>
+            </LessonSection>
+          </div>
 
-      {/* Project */}
-      <section dir="rtl" className="mb-6">
-        <h2 dir="rtl" className="text-green-400 text-xl mb-2">
-          Mini Project: {content.project.title}
-        </h2>
-
-        <p dir="rtl" className="text-gray-300 mb-2">
-          {content.project.description}
-        </p>
-
-        <pre dir="rtl" className="bg-slate-800 p-4 rounded mb-2">
-          {content.project.code}
-        </pre>
-
-        <p dir="rtl" className="text-yellow-400">
-          💡 {content.project.hint}
-        </p>
-      </section>
-
-      <Link
-  href={`/track/${track}`}
-  dir="rtl" className="inline-block mb-6 bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded"
->
-  ← رجوع للصفحة السابقة
-</Link>
-
-
-    </div>
+          <aside className="glass-panel h-fit rounded-lg p-5">
+            <h2 className="text-lg font-black text-white">خطة الدرس</h2>
+            <ol className="mt-4 space-y-3 text-sm font-bold text-slate-300">
+              <li className="rounded-lg bg-white/[0.04] p-3">1. اقرأ الفكرة</li>
+              <li className="rounded-lg bg-white/[0.04] p-3">2. انسخ المثال وجربه</li>
+              <li className="rounded-lg bg-white/[0.04] p-3">3. نفذ التحدي</li>
+              <li className="rounded-lg bg-white/[0.04] p-3">4. طور المشروع</li>
+            </ol>
+          </aside>
+        </div>
+      </div>
+    </main>
   );
 }

@@ -1,35 +1,48 @@
 import tracks from "@/data/tracks";
+import Link from "next/link";
 
-export default function LevelPage({ params }) {
-  const { track, level } = params;
-
+export default async function LevelPage({ params }) {
+  const { track, level } = await params;
   const trackData = tracks[track];
-  const levelData = trackData?.levels.find(l => l.id == level);
+  const levelData = trackData?.levels.find((item) => item.id == level);
 
-  if (!levelData) return <div>Level not found</div>;
+  if (!levelData) {
+    return (
+      <main className="app-shell">
+        <div className="content-shell">
+          <div className="glass-panel rounded-lg p-6 text-red-200">المستوى غير موجود.</div>
+        </div>
+      </main>
+    );
+  }
 
   return (
-    <div dir="rtl" className="bg-slate-900 text-white min-h-screen p-6">
+    <main className="app-shell">
+      <div className="content-shell">
+        <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span className="eyebrow">{trackData.title}</span>
+            <h1 className="section-title mt-5">{levelData.title}</h1>
+          </div>
+          <Link href={`/track/${track}`} className="secondary-button">
+            العودة للمسار
+          </Link>
+        </div>
 
-      <h1 dir="rtl" className="text-2xl font-bold mb-6">
-        {trackData.title} - {levelData.title}
-      </h1>
-
-      <div dir="rtl" className="grid grid-cols-2 gap-4">
-        {levelData.lessons.map((lesson) => (
-          <a
-            key={lesson.id}
-            href={`/track/${track}/${level}/${lesson.id}`}
-            dir="rtl" className="bg-slate-800 p-4 rounded hover:bg-slate-700"
-          >
-            <h3 dir="rtl" className="font-bold">{lesson.title}</h3>
-            <p dir="rtl" className="text-sm text-gray-400">
-              {lesson.description}
-            </p>
-          </a>
-        ))}
+        <div className="grid gap-4 md:grid-cols-2">
+          {levelData.lessons.map((lesson, index) => (
+            <Link
+              key={lesson.id}
+              href={`/track/${track}/${level}/${lesson.id}`}
+              className="learning-card p-5"
+            >
+              <span className="text-sm font-black text-[#8ff4db]">درس {index + 1}</span>
+              <h3 className="mt-3 text-xl font-black text-white">{lesson.title}</h3>
+              <p className="mt-3 leading-7 text-slate-400">{lesson.description}</p>
+            </Link>
+          ))}
+        </div>
       </div>
-
-    </div>
+    </main>
   );
 }
